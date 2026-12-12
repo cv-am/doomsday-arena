@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AVENGERS: DOOMSDAY 3D — Squad Multiverse Edition</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="ui-layer">
+    <!-- Top Persistent Currency & Utility Bar (Visible on Hub & Modals) -->
+    <header id="hub-topbar">
+      <div class="brand-chip">
+        <span class="brand-dot"></span>
+        <span>DOOMSDAY 3D</span>
+      </div>
+      <div class="currency-group">
+        <div class="currency-pill shards" title="Arcane Shards (Earned in Battle)">
+          <span class="curr-icon">✦</span>
+          <span id="shards-val">0</span>
+          <span class="curr-name">SHARDS</span>
+        </div>
+        <div class="currency-pill crystals" title="Nexus Crystals (Premium Currency)">
+          <span class="curr-icon">💎</span>
+          <span id="crystals-val">0</span>
+          <button id="quick-buy-crystals" class="plus-btn" type="button" aria-label="Buy Nexus Crystals">+</button>
+        </div>
+        <button id="hub-settings-btn" class="icon-btn" type="button" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Hub / Lobby Screen -->
+    <section id="hub-screen" class="hub-overlay">
+      <div class="hub-hero">
+        <div class="badge">SQUAD VS SQUAD • CAMPAIGN &amp; ELITE PASS</div>
+        <h1>DOCTOR DOOM<br><span>MULTIVERSE WARFARE</span></h1>
+        <p class="hub-sub">Command <strong>Team Doom</strong> (Hulk, Scarlet Witch, Loki &amp; Magneto) in escalating squad battles against Earth's Mightiest Factions.</p>
+      </div>
+
+      <!-- Campaign Level Selector Card -->
+      <div class="campaign-card">
+        <div class="campaign-head">
+          <div>
+            <div class="camp-kicker">CAMPAIGN MISSION</div>
+            <h2 id="selected-lvl-title">LVL 1: AVENGERS RECON</h2>
+          </div>
+          <div class="lvl-stepper">
+            <button id="prev-lvl-btn" class="step-btn" type="button">◀</button>
+            <span id="lvl-badge-num" class="lvl-pill">STAGE 1</span>
+            <button id="next-lvl-btn" class="step-btn" type="button">▶</button>
+          </div>
+        </div>
+        <div class="campaign-meta">
+          <span id="selected-lvl-faction" class="meta-tag">OPPONENTS: Cap • Iron Man</span>
+          <span id="selected-lvl-diff" class="meta-tag diff">DIFFICULTY: 1.0x</span>
+          <span id="selected-lvl-reward" class="meta-tag reward">REWARD: +140 Shards</span>
+          <span id="selected-lvl-stars" class="meta-tag stars">☆☆☆</span>
+        </div>
+        <div class="squad-bar-preview">
+          <span class="sq-lbl">ACTIVE SQUAD:</span>
+          <div id="hub-squad-chips" class="team-chips"></div>
+        </div>
+        <button id="deploy-btn" class="btn-primary-xl" type="button">DEPLOY SQUAD</button>
+      </div>
+
+      <!-- Bottom Hub Navigation Dock -->
+      <nav class="hub-dock">
+        <button id="nav-armory-btn" class="dock-btn" type="button">
+          <span class="dock-icon">⚔</span>
+          <span>ARMORY &amp; SKINS</span>
+        </button>
+        <button id="nav-pass-btn" class="dock-btn pass-glow" type="button">
+          <span class="dock-icon">👑</span>
+          <span>ELITE PASS</span>
+          <span id="pass-badge-dot" class="notif-dot hidden"></span>
+        </button>
+        <button id="nav-store-btn" class="dock-btn store-glow" type="button">
+          <span class="dock-icon">💎</span>
+          <span>NEXUS STORE</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Active In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left-cluster">
+          <div class="stat-box">LVL <span id="lvl-val">1</span></div>
+          <div id="fps-counter" class="fps-box hidden">60 FPS</div>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="stage-label" id="hud-stage-label">STAGE 1 • WAVE 1/3</div>
+          <div class="timer-box" id="timer-val">01:30</div>
+          <div id="faction-badge" class="faction-badge">VS: THE AVENGERS</div>
+          <div id="combo-hud" class="combo-hud hidden">
+            <div class="combo-text">
+              <span id="combo-mult">2x</span>
+              <span id="combo-tier">STREAK</span>
+              <span id="combo-count" class="combo-count">3 KO'S</span>
+            </div>
+            <div class="combo-bar-bg"><div id="combo-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-right-cluster">
+          <div class="stat-box">KO's <span id="kills-val">0</span></div>
+          <button id="pause-btn" class="hud-action-btn" type="button" aria-label="Pause Game">⏸</button>
+          <button id="ingame-settings-btn" class="hud-action-btn" type="button" aria-label="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="hud-left-col">
+        <div class="bars-wrap">
+          <div class="bar-label">DOCTOR DOOM ARMOR <span id="hp-num-label">100/100</span></div>
+          <div class="bar-bg"><div id="hp-bar"></div></div>
+          <div class="bar-label">COSMIC SORCERY XP</div>
+          <div class="bar-bg xp"><div id="xp-bar"></div></div>
+          <div id="shockwave-hud" class="shockwave-pill ready">
+            <span class="pill-dot"></span>
+            <span id="shockwave-hud-text">SPACE: MYSTIC SHOCKWAVE READY</span>
+          </div>
+        </div>
+
+        <div class="team-doom-panel">
+          <div class="team-doom-title">TEAM DOOM SQUAD</div>
+          <div id="team-doom-chips" class="team-chips"></div>
+        </div>
+      </div>
+
+      <div id="boss-hud" class="hidden">
+        <div id="boss-name-label" class="boss-name">SQUAD BOSS</div>
+        <div class="bar-bg boss"><div id="boss-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- Faction Announcement Toast -->
+    <div id="faction-toast" class="faction-toast hidden">
+      <div class="toast-sub">SQUAD INCURSION</div>
+      <div id="toast-title" class="toast-title">THE AVENGERS ASSEMBLE</div>
+      <div id="toast-roster" class="toast-roster">Captain America • Iron Man</div>
+    </div>
+
+    <!-- Mobile Dual-Thumb Controls -->
+    <div id="mobile-controls" class="hidden">
+      <div id="joystick-zone" aria-label="Movement Joystick">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <button id="shockwave-btn" type="button" aria-label="Trigger Mystic Shockwave">
+        <span class="sw-ring"></span>
+        <span class="sw-label">SHOCKWAVE</span>
+        <span id="sw-cd-text" class="sw-cd">READY</span>
+      </button>
+    </div>
+
+    <!-- In-Match Level-Up Upgrade Cards -->
+    <div id="upgrade-modal" class="overlay hidden">
+      <div class="badge">LATVERIAN ASCENSION</div>
+      <h2>EMPOWER TEAM DOOM</h2>
+      <div id="cards-container" class="cards-grid"></div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="overlay hidden">
+      <div class="modal-card compact">
+        <div class="badge">MISSION PAUSED</div>
+        <h2>DOOMSDAY STANDBY</h2>
+        <div class="modal-stack">
+          <button id="resume-btn" type="button">RESUME BATTLE</button>
+          <button id="pause-settings-btn" class="btn-outline" type="button">SETTINGS (DISPLAY / AUDIO / GFX)</button>
+          <button id="pause-restart-btn" class="btn-outline" type="button">RESTART STAGE</button>
+          <button id="pause-hub-btn" class="btn-danger-outline" type="button">RETREAT TO HUB</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Display, Audio, Graphics) -->
+    <div id="settings-modal" class="overlay hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div>
+            <div class="badge">SYSTEM CONFIG</div>
+            <h2>DISPLAY, AUDIO &amp; GRAPHICS</h2>
+          </div>
+          <button id="close-settings-btn" class="close-x" type="button">✕</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-section">
+            <h3>DISPLAY</h3>
+            <label class="setting-row">
+              <span>Camera Zoom</span>
+              <select id="set-cam-zoom">
+                <option value="standard">Standard</option>
+                <option value="wide">Wide Tactical</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>Damage Numbers</span>
+              <input id="set-dmg-nums" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Hero Nameplates</span>
+              <input id="set-nameplates" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Show FPS Counter</span>
+              <input id="set-fps" type="checkbox" />
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <h3>AUDIO</h3>
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <input id="set-master-vol" type="range" min="0" max="100" value="80" />
+            </label>
+            <label class="setting-row">
+              <span>SFX Volume</span>
+              <input id="set-sfx-vol" type="range" min="0" max="100" value="85" />
+            </label>
+            <label class="setting-row">
+              <span>Mute All Audio</span>
+              <input id="set-mute" type="checkbox" />
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <h3>GRAPHICS</h3>
+            <label class="setting-row">
+              <span>Quality Preset</span>
+              <select id="set-gfx-quality">
+                <option value="high">High / Ultra</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low (Battery Saver)</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span>Dynamic Shadows</span>
+              <input id="set-shadows" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Volumetric Embers</span>
+              <input id="set-embers" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Armory Modal (Upgrades, Squad Characters, Epic Skins) -->
+    <div id="armory-modal" class="overlay hidden">
+      <div class="modal-card xwide">
+        <div class="modal-header">
+          <div>
+            <div class="badge">LATVERIAN ARMORY</div>
+            <h2>UPGRADES, SQUAD &amp; SKINS</h2>
+          </div>
+          <button id="close-armory-btn" class="close-x" type="button">✕</button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-armory-tab="abilities" type="button">DOOM ABILITIES</button>
+          <button class="tab-btn" data-armory-tab="squad" type="button">TEAM DOOM SQUAD</button>
+          <button class="tab-btn" data-armory-tab="skins" type="button">SKINS &amp; ANIMATIONS</button>
+        </div>
+
+        <div id="armory-content" class="armory-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Elite Pass Modal (Free & Paid Seasonal Tiers) -->
+    <div id="pass-modal" class="overlay hidden">
+      <div class="modal-card xwide">
+        <div class="modal-header">
+          <div>
+            <div class="badge">SEASON 1: MULTIVERSE INCURSION</div>
+            <h2>DOOMSDAY ELITE PASS</h2>
+          </div>
+          <button id="close-pass-btn" class="close-x" type="button">✕</button>
+        </div>
+
+        <div class="pass-summary-bar">
+          <div class="pass-prog-info">
+            <span>TIER <strong id="pass-tier-num">1</strong> / 10</span>
+            <div class="bar-bg pass-bar"><div id="pass-xp-bar"></div></div>
+            <span id="pass-xp-label">0 / 100 PASS XP</span>
+          </div>
+          <button id="unlock-elite-pass-btn" class="btn-gold" type="button">UNLOCK ELITE PASS (350 💎)</button>
+        </div>
+
+        <div id="pass-tiers-list" class="pass-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Nexus Store Modal (Real-Money IAP Crystal Packs & Epic Bundles) -->
+    <div id="store-modal" class="overlay hidden">
+      <div class="modal-card xwide">
+        <div class="modal-header">
+          <div>
+            <div class="badge">NEXUS EXCHANGE • IAP READY</div>
+            <h2>PREMIUM STORE</h2>
+          </div>
+          <button id="close-store-btn" class="close-x" type="button">✕</button>
+        </div>
+
+        <div id="store-content" class="armory-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Rewarded Ad Revive Modal -->
+    <div id="revive-modal" class="overlay hidden">
+      <div class="modal-card compact revive-card">
+        <div class="badge danger">ARMOR BREACHED</div>
+        <h2>REVIVE DOCTOR DOOM?</h2>
+        <p>Restore <strong>100% Armor</strong>, unleash a free <strong>Mystic Shockwave</strong>, and keep your streak alive!</p>
+        <div class="modal-stack">
+          <button id="watch-ad-revive-btn" class="btn-ad" type="button">📺 WATCH AD TO REVIVE (FREE)</button>
+          <button id="crystal-revive-btn" class="btn-secondary" type="button">💎 REVIVE NOW (25 CRYSTALS)</button>
+          <button id="decline-revive-btn" class="btn-danger-outline" type="button">END MISSION</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulated Ad / IAP Checkout Overlay -->
+    <div id="sdk-sim-modal" class="overlay hidden">
+      <div class="modal-card compact">
+        <div id="sdk-sim-badge" class="badge">SPONSORED TRANSMISSION</div>
+        <h2 id="sdk-sim-title">WATCHING REWARDED AD...</h2>
+        <p id="sdk-sim-desc">Reward unlocks in 3s</p>
+        <div class="bar-bg"><div id="sdk-sim-bar"></div></div>
+        <div id="sdk-sim-actions" class="end-actions hidden">
+          <button id="sdk-sim-confirm" type="button">COMPLETE PURCHASE</button>
+          <button id="sdk-sim-cancel" class="btn-danger-outline" type="button">CANCEL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mission Result / Battle Report Screen -->
+    <div id="end-screen" class="overlay hidden">
+      <div id="end-badge" class="badge danger">TIMELINE COLLAPSED</div>
+      <h2 id="end-title">DEFEATED</h2>
+
+      <div class="battle-report">
+        <div class="report-header">
+          <span>DOOMSDAY BATTLE REPORT</span>
+          <span class="report-lvl">STAGE <strong id="final-stage">1</strong> • LVL <strong id="final-lvl">1</strong></span>
+        </div>
+        <div class="report-body">
+          <div class="rank-box">
+            <span class="rank-caption">RANK</span>
+            <div id="report-rank" class="rank-letter rank-c">C</div>
+          </div>
+          <div class="report-stats">
+            <div class="report-stat">
+              <span class="stat-label">HEROES KO'D</span>
+              <span id="final-kills" class="stat-value">0</span>
+            </div>
+            <div class="report-stat">
+              <span class="stat-label">MAX COMBO</span>
+              <span id="final-combo" class="stat-value">0 (1x)</span>
+            </div>
+            <div class="report-stat">
+              <span class="stat-label">TIME SURVIVED</span>
+              <span id="final-time" class="stat-value">00:00</span>
+            </div>
+            <div class="report-stat rewards">
+              <span class="stat-label">LOOT EARNED</span>
+              <span id="final-loot" class="stat-value">+0 ✦ • +0 PASS XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="next-stage-btn" class="hidden" type="button">NEXT STAGE ▶</button>
+        <button id="copy-score-btn" class="btn-secondary" type="button">COPY SCORE TO SHARE</button>
+        <button id="restart-btn" type="button">REPLAY STAGE</button>
+        <button id="end-hub-btn" class="btn-outline" type="button">MAIN HUB</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="nameplate-layer"></div>
+  <div id="damage-layer"></div>
+  <canvas id="gameCanvas"></canvas>
+  <script src="game.js"></script>
+</body>
+</html>

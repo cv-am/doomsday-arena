@@ -1,0 +1,8 @@
+{
+  "appId": "com.cvam.doomsday3d",
+  "appName": "Avengers Doomsday 3D",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

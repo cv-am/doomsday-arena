@@ -1,0 +1,22 @@
+node_modules/
+www/
+*.apk
+*.aab
+.DS_Store
+
+# Android / Capacitor local build outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/captures/
+.gradle/
+
+# Unity generated folders
+unity-project/Library/
+unity-project/Temp/
+unity-project/Obj/
+unity-project/Build/
+unity-project/Builds/
+unity-project/Logs/
+unity-project/UserSettings/
